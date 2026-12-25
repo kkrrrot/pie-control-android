@@ -10,8 +10,11 @@ import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.view.View;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 /** 설정 화면 안에서 현재 파이 모양을 왼쪽 엣지 기준으로 작게 보여 주는 미리보기 */
 public class PiePreviewView extends View {
@@ -23,11 +26,16 @@ public class PiePreviewView extends View {
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint outlinePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint clockPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint arcBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint arcPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint clockPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint datePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF oval = new RectF();
+    private final RectF safeArea = new RectF();
     private final Path path = new Path();
+    private final PieContentRenderer contentRenderer = new PieContentRenderer();
+    private final SimpleDateFormat timeFmt = new SimpleDateFormat("HH:mm", Locale.KOREA);
+    private final SimpleDateFormat dateFmt = new SimpleDateFormat("M/d (E)", Locale.KOREA);
 
     public PiePreviewView(Context context) {
         super(context);
@@ -52,12 +60,13 @@ public class PiePreviewView extends View {
         borderPaint.setStrokeCap(Paint.Cap.ROUND);
         outlinePaint.setStyle(Paint.Style.STROKE);
         outlinePaint.setStrokeCap(Paint.Cap.ROUND);
-        textPaint.setTextAlign(Paint.Align.CENTER);
-        textPaint.setTypeface(Typeface.DEFAULT_BOLD);
-        clockPaint.setTextAlign(Paint.Align.CENTER);
-        clockPaint.setTypeface(Typeface.DEFAULT_BOLD);
+        arcBgPaint.setStyle(Paint.Style.STROKE);
+        arcBgPaint.setStrokeCap(Paint.Cap.ROUND);
         arcPaint.setStyle(Paint.Style.STROKE);
         arcPaint.setStrokeCap(Paint.Cap.ROUND);
+        clockPaint.setTextAlign(Paint.Align.CENTER);
+        clockPaint.setTypeface(Typeface.DEFAULT_BOLD);
+        datePaint.setTextAlign(Paint.Align.CENTER);
     }
 
     public void setConfig(PieConfig cfg) {
@@ -78,6 +87,7 @@ public class PiePreviewView extends View {
         if (w == 0 || h == 0) return;
 
         float density = getResources().getDisplayMetrics().density;
+        float scaled = getResources().getDisplayMetrics().scaledDensity;
         float panelRadius = 14f * density;
         canvas.drawRoundRect(0, 0, w, h, panelRadius, panelRadius, panelPaint);
 
@@ -106,14 +116,12 @@ public class PiePreviewView extends View {
         int focusColor = safeColor(cfg.appearance.focusColor, 0xFF3D8BFD);
         int borderColor = safeColor(cfg.appearance.borderColor, 0xFF5A637A);
         int textColor = safeColor(cfg.appearance.textColor, Color.WHITE);
-        borderPaint.setColor(withAlpha(borderColor, 255));
+        borderPaint.setColor(borderColor);
         borderPaint.setStrokeWidth(1f * density);
-        outlinePaint.setColor(withAlpha(focusColor, 255));
+        outlinePaint.setColor(focusColor);
         outlinePaint.setStrokeWidth(2f * density);
 
-        float textSize = Math.max(7f * density, Math.min(cfg.appearance.textSizeSp * getResources().getDisplayMetrics().scaledDensity, 15f * density));
-        textPaint.setTextSize(textSize);
-        float textOffset = -(textPaint.ascent() + textPaint.descent()) / 2f;
+        float textSize = Math.max(7f * density, Math.min(cfg.appearance.textSizeSp * scaled, 15f * density));
         float gapDeg = Math.min(2.4f, (span / 8f) * 0.18f);
 
         for (int bi = 0; bi < bands.length; bi++) {
@@ -125,7 +133,7 @@ public class PiePreviewView extends View {
             float rOut = bands[bi].outer;
             for (int i = 0; i < count; i++) {
                 buildWedge(cx, cy, rIn, rOut, start + i * sweep + gapDeg * 0.5f, start + (i + 1) * sweep - gapDeg * 0.5f);
-                fillPaint.setColor(withAlpha(normalColor, fillAlpha));
+                fillPaint.setColor(withAlpha(normalColor, Math.round(fillAlpha * Color.alpha(normalColor) / 255f)));
                 canvas.drawPath(path, fillPaint);
                 canvas.drawPath(path, borderPaint);
             }
@@ -133,32 +141,42 @@ public class PiePreviewView extends View {
                 oval.set(cx - rOut + 1f * density, cy - rOut + 1f * density, cx + rOut - 1f * density, cy + rOut - 1f * density);
                 canvas.drawArc(oval, start, span, false, outlinePaint);
             }
-            float rMid = (rIn + rOut) * 0.5f;
-            for (int i = 0; i < count; i++) {
-                ActionSpec spec = ring.slots[i].tap;
-                if (spec == null || spec.isNone()) continue;
-                String label = spec.shortLabel(getContext());
-                if (label.isEmpty()) continue;
-                double rad = Math.toRadians(start + (i + 0.5f) * sweep);
-                float tx = cx + (float) (Math.cos(rad) * rMid);
-                float ty = cy + (float) (Math.sin(rad) * rMid);
-                textPaint.setColor(withAlpha(textColor, 255));
-                canvas.drawText(label, tx, ty + textOffset, textPaint);
-            }
         }
 
-        if (cfg.appearance.showClockArc) {
+        // 칸 내용 (실제 오버레이와 같은 렌더러 사용)
+        contentRenderer.draw(canvas, getContext(), cfg, visible, bands, cx, cy, edge,
+                -1, -1, textColor, focusColor, normalColor, textSize, density, false);
+
+        String pos = PieConfig.normalizeStatusPosition(cfg.appearance.statusPosition);
+        int battery = PieStatusPill.readBatteryPercent(getContext());
+        if (battery < 0) battery = 82;
+        String time = timeFmt.format(new Date());
+        String date = dateFmt.format(new Date());
+
+        if (PieConfig.STATUS_CENTER.equals(pos)) {
             float rC = PieGeometry.holeRadius(bands, radiusPx);
             float arcR = rC * 0.96f;
             oval.set(cx - arcR, cy - arcR, cx + arcR, cy + arcR);
+            arcBgPaint.setStrokeWidth(2f * density);
+            arcBgPaint.setColor(0x44FFFFFF);
+            canvas.drawArc(oval, start + 12f, span - 24f, false, arcBgPaint);
             arcPaint.setStrokeWidth(2.5f * density);
-            arcPaint.setColor(withAlpha(focusColor, 200));
-            canvas.drawArc(oval, start + 6f, (span - 12f) * 0.8f, false, arcPaint);
-            clockPaint.setTextSize(Math.max(9f * density, rC * 0.42f));
+            arcPaint.setColor(withAlpha(focusColor, 210));
+            canvas.drawArc(oval, start + 12f, (span - 24f) * battery / 100f, false, arcPaint);
+
+            clockPaint.setTextSize(Math.max(9f * density, rC * 0.40f));
             clockPaint.setColor(0xFFFFFFFF);
-            float tx = cx + rC * 0.56f;
+            datePaint.setTextSize(Math.max(6.5f * density, rC * 0.20f));
+            datePaint.setColor(0xFFE6EAF2);
+            float tx = cx + rC * 0.60f;
             float ty = cy;
-            canvas.drawText("19:03", tx, ty + 2f * density, clockPaint);
+            float tOff = -(clockPaint.ascent() + clockPaint.descent()) / 2f;
+            canvas.drawText(time, tx, ty + tOff - datePaint.getTextSize() * 0.45f, clockPaint);
+            canvas.drawText(date + " · " + battery + "%", tx, ty + datePaint.getTextSize() * 1.15f, datePaint);
+        } else if (PieStatusPill.isEdgePosition(pos)) {
+            float inset = 5f * density;
+            safeArea.set(inset, inset, w - inset, h - inset);
+            PieStatusPill.draw(canvas, pos, safeArea, time, date, battery, focusColor, textColor, density, 0.6f);
         }
     }
 

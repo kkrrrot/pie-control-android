@@ -176,6 +176,39 @@
             android:layout_height="220dp"
             android:layout_marginTop="8dp" />
 
+        <!-- v1.1.0: 칸 표시 방식 (아이콘/글자) -->
+        <TextView
+            style="@style/RowTitle"
+            android:layout_marginTop="14dp"
+            android:text="@string/design_slot_mode_title" />
+
+        <TextView
+            style="@style/CardHint"
+            android:layout_marginTop="2dp"
+            android:text="@string/design_slot_mode_sub" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/mode_icon_only"
+                style="@style/RingTab"
+                android:text="@string/design_mode_icon_only" />
+
+            <TextView
+                android:id="@+id/mode_icon_text"
+                style="@style/RingTab"
+                android:text="@string/design_mode_icon_text" />
+
+            <TextView
+                android:id="@+id/mode_text_only"
+                style="@style/RingTab"
+                android:text="@string/design_mode_text_only" />
+        </LinearLayout>
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -256,21 +289,93 @@
             android:id="@+id/sb_dwell"
             style="@style/SeekBarStyle" />
 
+        <!-- v1.1.0: 시간·배터리 표시 위치 (3×3 격자 + 숨김) -->
+        <TextView
+            style="@style/RowTitle"
+            android:layout_marginTop="10dp"
+            android:text="@string/design_status_title" />
+
+        <TextView
+            style="@style/CardHint"
+            android:layout_marginTop="2dp"
+            android:text="@string/design_status_sub" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
-                style="@style/SeekLabel"
-                android:text="@string/design_clock_arc" />
+                android:id="@+id/pos_top_left"
+                style="@style/RingTab"
+                android:text="@string/pos_top_left" />
 
-            <androidx.appcompat.widget.SwitchCompat
-                android:id="@+id/sw_clock"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
+            <TextView
+                android:id="@+id/pos_top_center"
+                style="@style/RingTab"
+                android:text="@string/pos_top_center" />
+
+            <TextView
+                android:id="@+id/pos_top_right"
+                style="@style/RingTab"
+                android:text="@string/pos_top_right" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/pos_center"
+                style="@style/RingTab"
+                android:text="@string/pos_center" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/pos_bottom_left"
+                style="@style/RingTab"
+                android:text="@string/pos_bottom_left" />
+
+            <TextView
+                android:id="@+id/pos_bottom_center"
+                style="@style/RingTab"
+                android:text="@string/pos_bottom_center" />
+
+            <TextView
+                android:id="@+id/pos_bottom_right"
+                style="@style/RingTab"
+                android:text="@string/pos_bottom_right" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/pos_hidden"
+                style="@style/RingTab"
+                android:text="@string/pos_hidden" />
         </LinearLayout>
 
         <LinearLayout

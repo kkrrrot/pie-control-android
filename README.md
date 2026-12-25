@@ -5,6 +5,10 @@
 
 패키지: `com.wonseok.piecontrol`
 
+## 버전 기록
+- **v1.1.0** (versionCode 2): 파이 칸 아이콘 표시(기본 아이콘만) · HSV 색상 휠 색상 선택기 · 시간·배터리 표시 위치 설정
+- v1.0.0 (versionCode 1): 최초 공개
+
 ## APK 다운로드
 이 저장소의 **Releases → `latest`** 또는 **Actions → Build Android APK → `PieControlCustom-apk`**에서
 `PieControlCustom.apk`를 받아 안드로이드 폰에서 설치하면 됩니다.
@@ -15,9 +19,11 @@
 - **왼쪽 · 오른쪽 · 아래쪽 엣지** 손잡이 (각각 켜기/끄기, 두께 · 길이 · 중앙 기준 위치 · 손잡이 투명도 조절)
 - 최대 **3겹 동심원 파이 메뉴** (단계별 사용 여부, 칸 수 1~8개, 칸별 **탭 동작** + **롱프레스(오래 머물기) 동작**)
 - 엣지에서 안쪽으로 밀어 열기 → 칸으로 이동 → 손 떼면 실행 / 중앙으로 되돌리거나 바깥으로 벗어나면 취소
-- **중앙 시계 · 날짜 · 배터리 아크** 표시 (켜기/끄기)
+- **중앙 시계 · 날짜 · 배터리 아크** 표시 (켜기/끄기) → v1.1.0부터 **표시 위치 선택** (파이 중앙 / 왼쪽·위쪽·오른쪽 상단 / 왼쪽·아래쪽·오른쪽 하단 / 숨김)
+- v1.1.0: **파이 칸 아이콘 표시** — 전체 내장 동작(빠른 설정·설정 화면·내비게이션·카카오톡·웹·앱)에 벡터 아이콘, 기본값은 “아이콘만” (디자인 탭에서 “아이콘 + 글자” / “글자만” 선택 가능)
+- v1.1.0: **색상 선택기 강화** — HSV 색상 휠 드래그 + 밝기/투명도 슬라이더 + HEX 코드(#RRGGBB·#AARRGGBB) 양방향 입력 + 변경 전/후 미리보기
 - 진동 피드백 (켜기/끄기, 길이, 세기), 롱프레스 유지 시간 조절
-- 파이 반지름, 글자 크기, 불투명도, 강조/기본/테두리/글자 색상 (프리셋 + HEX 입력)
+- 파이 반지름, 글자 크기, 불투명도, 강조/기본/테두리/글자 색상 (HSV 색상 휠 + HEX 입력)
 - 포그라운드 서비스(`foregroundServiceType="specialUse"`), 상태 알림에서 **일시정지/다시 시작** + 설정 바로가기
 - 재부팅 후 자동 시작 (`BootReceiver`, 서비스가 켜져 있을 때)
 
@@ -80,5 +86,9 @@ gradle assembleDebug
 | `ActionCatalog` / `ActionSpec` / `ActionExecutor` | 동작 전체 목록과 실행 |
 | `PieConfig` / `ConfigStore` / `BackupManager` | 설정 모델, 저장, JSON 백업/복원 (schemaVersion 1) |
 | `HomeSection` / `PieSection` / `DesignSection` / `KakaoSection` | 탭별 UI 로직 |
-| `ActionPickerDialog` / `ColorPickerDialog` | 동작 선택(카테고리·앱 검색) / 색상 선택(스와치+HEX) |
+| `ActionPickerDialog` / `ColorPickerDialog` | 동작 선택(카테고리·앱 검색) / 색상 선택(HSV 휠 + 밝기·투명도 슬라이더 + HEX + 프리셋) |
+| `PieIconRenderer` / `PieContentRenderer` | 내장 동작 벡터 아이콘(24×24) / 칸 내용(아이콘·글자) 공용 렌더러 |
+| `PieStatusPill` | 시간·날짜·배터리 알약 표시 (가장자리 위치 공용 렌더러) |
+| `ColorWheelView` / `GradientSliderView` | HSV 색상 휠 뷰 / 그라디언트 슬라이더 뷰 |
+| `ActionIconView` | 동작 선택 목록의 작은 아이콘 뷰 |
 | `BootReceiver` | 재부팅·업데이트 후 자동 시작 |

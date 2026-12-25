@@ -138,11 +138,8 @@ public final class ActionPickerDialog {
             row.setPadding(Ui.dp(activity, 4), Ui.dp(activity, 9), Ui.dp(activity, 4), Ui.dp(activity, 9));
             applySelectable(row);
 
-            TextView badge = new TextView(activity);
-            badge.setText(e.shortLabel == null || e.shortLabel.isEmpty() ? "–" : e.shortLabel);
-            badge.setTextSize(10f);
-            badge.setGravity(Gravity.CENTER);
-            badge.setTextColor(0xFF9CC2FF);
+            ActionIconView badge = new ActionIconView(activity);
+            badge.setIcon(e.id, "", 0xFF9CC2FF);
             badge.setBackgroundResource(R.drawable.bg_badge);
             row.addView(badge, new LinearLayout.LayoutParams(Ui.dp(activity, 54), Ui.dp(activity, 34)));
 

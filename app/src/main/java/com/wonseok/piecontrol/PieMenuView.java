@@ -1,23 +1,22 @@
 package com.wonseok.piecontrol;
 
 import android.content.Context;
-import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Insets;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
 import android.graphics.Typeface;
-import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.view.View;
+import android.view.WindowInsets;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 
 /**
  * 화면 전체를 덮는(터치는 통과시키는) 오버레이 뷰.
@@ -38,16 +37,14 @@ public class PieMenuView extends View {
 
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint borderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint iconPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Paint clockPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint datePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint arcBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint arcPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF oval = new RectF();
-    private final RectF iconDst = new RectF();
+    private final RectF safeArea = new RectF();
     private final Path path = new Path();
-    private final Map<String, Bitmap> iconCache = new HashMap<>();
+    private final PieContentRenderer contentRenderer = new PieContentRenderer();
     private final SimpleDateFormat timeFmt = new SimpleDateFormat("HH:mm", Locale.KOREA);
     private final SimpleDateFormat dateFmt = new SimpleDateFormat("M/d (E)", Locale.KOREA);
 
@@ -64,9 +61,6 @@ public class PieMenuView extends View {
         borderPaint.setStyle(Paint.Style.STROKE);
         borderPaint.setStrokeJoin(Paint.Join.ROUND);
         borderPaint.setStrokeCap(Paint.Cap.ROUND);
-        textPaint.setTextAlign(Paint.Align.CENTER);
-        textPaint.setTypeface(Typeface.DEFAULT_BOLD);
-        textPaint.setStyle(Paint.Style.FILL);
         clockPaint.setTextAlign(Paint.Align.CENTER);
         clockPaint.setTypeface(Typeface.DEFAULT_BOLD);
         clockPaint.setStyle(Paint.Style.FILL);
@@ -75,7 +69,6 @@ public class PieMenuView extends View {
         arcBgPaint.setStyle(Paint.Style.STROKE);
         arcPaint.setStyle(Paint.Style.STROKE);
         arcPaint.setStrokeCap(Paint.Cap.ROUND);
-        iconPaint.setStyle(Paint.Style.FILL);
     }
 
     public void bind(PieConfig cfg, int edge, float centerX, float centerY, int batteryPercent) {
@@ -96,7 +89,6 @@ public class PieMenuView extends View {
 
         float density = getResources().getDisplayMetrics().density;
         float scaled = getResources().getDisplayMetrics().scaledDensity;
-        textPaint.setTextSize(Math.max(8f, cfg.appearance.textSizeSp * scaled));
         clockPaint.setTextSize(19f * scaled);
         datePaint.setTextSize(11f * scaled);
         borderPaint.setStrokeWidth(1.6f * density);
@@ -161,6 +153,7 @@ public class PieMenuView extends View {
         canvas.drawColor(0x55000000);
 
         float density = getResources().getDisplayMetrics().density;
+        float scaled = getResources().getDisplayMetrics().scaledDensity;
         float start = PieGeometry.startDeg(edge);
         float span = PieGeometry.spanDeg(edge);
 
@@ -189,56 +182,36 @@ public class PieMenuView extends View {
 
                     int base = focused ? focusColor : normalColor;
                     int alpha = focused ? Math.min(255, fillAlpha + 30) : fillAlpha;
+                    alpha = Math.round(alpha * Color.alpha(base) / 255f);
                     fillPaint.setColor(withAlpha(base, alpha));
                     canvas.drawPath(path, fillPaint);
 
                     borderPaint.setStrokeWidth(1.6f * density);
-                    borderPaint.setColor(withAlpha(borderColor, focused ? 255 : Math.min(200, alpha)));
+                    int bAlpha = focused ? 255 : Math.min(200, alpha);
+                    bAlpha = Math.round(bAlpha * Color.alpha(borderColor) / 255f);
+                    borderPaint.setColor(withAlpha(borderColor, bAlpha));
                     canvas.drawPath(path, borderPaint);
 
                     if (focused) {
                         borderPaint.setStrokeWidth(2.8f * density);
-                        borderPaint.setColor(withAlpha(focusColor, 255));
+                        borderPaint.setColor(focusColor);
                         canvas.drawPath(path, borderPaint);
                     }
                 }
             }
-            // 2) 칸 내용 (라벨 / 앱 아이콘)
-            float textOffset = -(textPaint.ascent() + textPaint.descent()) / 2f;
-            for (int bi = 0; bi < bands.length; bi++) {
-                int ringIdx = visibleRings.get(bi);
-                PieConfig.Ring ring = cfg.rings[ringIdx];
-                int count = ring.slotCount;
-                if (count <= 0) continue;
-                float sweep = span / count;
-                float rMid = (bands[bi].inner + bands[bi].outer) * 0.5f;
-                for (int i = 0; i < count; i++) {
-                    ActionSpec spec = ring.slots[i].tap;
-                    if (spec == null || spec.isNone()) continue;
-                    float midDeg = start + (i + 0.5f) * sweep;
-                    double rad = Math.toRadians(midDeg);
-                    float tx = cx + (float) (Math.cos(rad) * rMid);
-                    float ty = cy + (float) (Math.sin(rad) * rMid);
-
-                    if (ActionCatalog.ID_APP.equals(spec.id) && spec.param != null && !spec.param.isEmpty()) {
-                        Bitmap bmp = getAppIcon(spec.param);
-                        if (bmp != null) {
-                            float size = textPaint.getTextSize() * 1.9f;
-                            iconDst.set(tx - size / 2f, ty - size / 2f, tx + size / 2f, ty + size / 2f);
-                            canvas.drawBitmap(bmp, null, iconDst, iconPaint);
-                            continue;
-                        }
-                    }
-                    String label = spec.shortLabel(getContext());
-                    if (label.isEmpty()) continue;
-                    textPaint.setColor(withAlpha(textColor, 255));
-                    textPaint.setShadowLayer(2.5f * density, 0f, 1f, 0xAA000000);
-                    canvas.drawText(label, tx, ty + textOffset, textPaint);
-                }
-            }
+            // 2) 칸 내용 (아이콘 / 아이콘+글자 / 글자)
+            contentRenderer.draw(canvas, getContext(), cfg, visibleRings, bands, cx, cy, edge,
+                    hoverRing, hoverSlot, textColor, focusColor, normalColor,
+                    Math.max(8f, cfg.appearance.textSizeSp * scaled), density, true);
         }
 
-        if (cfg.appearance.showClockArc) drawClockArea(canvas, focusColor, density);
+        String pos = PieConfig.normalizeStatusPosition(cfg.appearance.statusPosition);
+        if (PieConfig.STATUS_CENTER.equals(pos)) {
+            drawClockArea(canvas, focusColor, density);
+        } else if (PieStatusPill.isEdgePosition(pos)) {
+            drawStatusPill(canvas, pos, focusColor, textColor, density);
+        }
+        // hidden 이면 아무것도 그리지 않는다
     }
 
     private void buildWedge(float rIn, float rOut, float a0, float a1) {
@@ -272,11 +245,11 @@ public class PieMenuView extends View {
         if (batteryPercent >= 0) {
             float arcR = rC * 0.96f;
             oval.set(cx - arcR, cy - arcR, cx + arcR, cy + arcR);
-            float startA = PieGeometry.startDeg(edge) + 6f;
-            float sweepA = PieGeometry.spanDeg(edge) - 12f;
+            float startA = PieGeometry.startDeg(edge) + 12f;
+            float sweepA = PieGeometry.spanDeg(edge) - 24f;
             arcBgPaint.setColor(0x44FFFFFF);
             canvas.drawArc(oval, startA, sweepA, false, arcBgPaint);
-            arcPaint.setColor(withAlpha(focusColor, 235));
+            arcPaint.setColor(withAlpha(focusColor, Math.min(235, Color.alpha(focusColor))));
             canvas.drawArc(oval, startA, sweepA * Math.max(0, Math.min(100, batteryPercent)) / 100f, false, arcPaint);
         }
 
@@ -296,22 +269,53 @@ public class PieMenuView extends View {
         canvas.drawText(date, bx, by + datePaint.getTextSize() * 0.25f, datePaint);
     }
 
-    private Bitmap getAppIcon(String pkg) {
-        Bitmap cached = iconCache.get(pkg);
-        if (cached != null) return cached;
-        try {
-            Drawable d = getContext().getPackageManager().getApplicationIcon(pkg);
-            int sz = 96;
-            Bitmap bmp = Bitmap.createBitmap(sz, sz, Bitmap.Config.ARGB_8888);
-            Canvas c = new Canvas(bmp);
-            d.setBounds(0, 0, sz, sz);
-            d.draw(c);
-            if (iconCache.size() > 64) iconCache.clear();
-            iconCache.put(pkg, bmp);
-            return bmp;
-        } catch (Exception e) {
-            return null;
+    private void drawStatusPill(Canvas canvas, String pos, int focusColor, int textColor, float density) {
+        computeSafeArea();
+        PieStatusPill.draw(canvas, pos, safeArea, timeFmt.format(new Date()), dateFmt.format(new Date()),
+                batteryPercent, focusColor, textColor, density, 1f);
+    }
+
+    @SuppressWarnings("deprecation")
+    private void computeSafeArea() {
+        float w = getWidth();
+        float h = getHeight();
+        float top = 0f;
+        float bottom = 0f;
+        float left = 0f;
+        float right = 0f;
+        WindowInsets wi = getRootWindowInsets();
+        if (wi != null) {
+            if (Build.VERSION.SDK_INT >= 30) {
+                Insets bars = wi.getInsets(WindowInsets.Type.statusBars() | WindowInsets.Type.displayCutout());
+                top = bars.top;
+                left = bars.left;
+                right = bars.right;
+                Insets nav = wi.getInsets(WindowInsets.Type.navigationBars());
+                bottom = nav.bottom;
+            } else {
+                top = wi.getSystemWindowInsetTop();
+                bottom = wi.getSystemWindowInsetBottom();
+                left = wi.getSystemWindowInsetLeft();
+                right = wi.getSystemWindowInsetRight();
+            }
         }
+        if (top <= 0f) top = dimenPx("status_bar_height", 26);
+        if (bottom <= 0f) bottom = dimenPx("navigation_bar_height", 20);
+        // 인셋이 0으로 보고되는 기기(제스처 내비게이션 등)에서도 최소 여백은 확보
+        top = Math.max(top, Ui.dp(getContext(), 12));
+        bottom = Math.max(bottom, Ui.dp(getContext(), 18));
+        if (w <= 0f) w = getResources().getDisplayMetrics().widthPixels;
+        if (h <= 0f) h = getResources().getDisplayMetrics().heightPixels;
+        safeArea.set(left, top, w - right, h - bottom);
+    }
+
+    private float dimenPx(String name, int fallbackDp) {
+        try {
+            int id = getResources().getIdentifier(name, "dimen", "android");
+            if (id > 0) return getResources().getDimensionPixelSize(id);
+        } catch (Exception ignored) {
+        }
+        return Ui.dp(getContext(), fallbackDp);
     }
 
     private static int safeColor(String hex, int fallback) {

@@ -45,6 +45,63 @@ public class PieConfig {
     public static final String DEFAULT_BORDER_COLOR = "#FF5A637A";
     public static final String DEFAULT_TEXT_COLOR = "#FFFFFFFF";
 
+    // v1.1.0 — 칸 표시 방식
+    public static final String MODE_ICON_ONLY = "icon_only";
+    public static final String MODE_ICON_TEXT = "icon_and_text";
+    public static final String MODE_TEXT_ONLY = "text_only";
+
+    // v1.1.0 — 시간·배터리 표시 위치
+    public static final String STATUS_CENTER = "center";
+    public static final String STATUS_TOP_LEFT = "top_left";
+    public static final String STATUS_TOP_CENTER = "top_center";
+    public static final String STATUS_TOP_RIGHT = "top_right";
+    public static final String STATUS_BOTTOM_LEFT = "bottom_left";
+    public static final String STATUS_BOTTOM_CENTER = "bottom_center";
+    public static final String STATUS_BOTTOM_RIGHT = "bottom_right";
+    public static final String STATUS_HIDDEN = "hidden";
+
+    public static String normalizeDisplayMode(String v) {
+        if (MODE_ICON_TEXT.equals(v)) return MODE_ICON_TEXT;
+        if (MODE_TEXT_ONLY.equals(v)) return MODE_TEXT_ONLY;
+        return MODE_ICON_ONLY;
+    }
+
+    public static String normalizeStatusPosition(String v) {
+        if (v == null) return STATUS_CENTER;
+        switch (v.trim().toLowerCase(Locale.US)) {
+            case STATUS_TOP_LEFT: return STATUS_TOP_LEFT;
+            case STATUS_TOP_CENTER: return STATUS_TOP_CENTER;
+            case STATUS_TOP_RIGHT: return STATUS_TOP_RIGHT;
+            case STATUS_BOTTOM_LEFT: return STATUS_BOTTOM_LEFT;
+            case STATUS_BOTTOM_CENTER: return STATUS_BOTTOM_CENTER;
+            case STATUS_BOTTOM_RIGHT: return STATUS_BOTTOM_RIGHT;
+            case STATUS_HIDDEN: return STATUS_HIDDEN;
+            case STATUS_CENTER: return STATUS_CENTER;
+            default: return STATUS_CENTER;
+        }
+    }
+
+    public static String displayModeLabel(String mode) {
+        switch (normalizeDisplayMode(mode)) {
+            case MODE_ICON_TEXT: return "아이콘 + 글자";
+            case MODE_TEXT_ONLY: return "글자만";
+            default: return "아이콘만";
+        }
+    }
+
+    public static String statusPositionLabel(String pos) {
+        switch (normalizeStatusPosition(pos)) {
+            case STATUS_TOP_LEFT: return "왼쪽 상단";
+            case STATUS_TOP_CENTER: return "위쪽 중앙";
+            case STATUS_TOP_RIGHT: return "오른쪽 상단";
+            case STATUS_BOTTOM_LEFT: return "왼쪽 하단";
+            case STATUS_BOTTOM_CENTER: return "아래쪽 중앙";
+            case STATUS_BOTTOM_RIGHT: return "오른쪽 하단";
+            case STATUS_HIDDEN: return "숨김";
+            default: return "파이 중앙";
+        }
+    }
+
     public static class Trigger {
         public boolean enabled;
         public int thicknessDp;
@@ -107,7 +164,12 @@ public class PieConfig {
         public String focusColor = DEFAULT_FOCUS_COLOR;
         public String borderColor = DEFAULT_BORDER_COLOR;
         public String textColor = DEFAULT_TEXT_COLOR;
+        /** v1.0 호환용 파생 값 — statusPosition 이 hidden 이 아니면 true */
         public boolean showClockArc = true;
+        /** v1.1.0: icon_only / icon_and_text / text_only */
+        public String slotDisplayMode = MODE_ICON_ONLY;
+        /** v1.1.0: center / top_left / top_center / top_right / bottom_left / bottom_center / bottom_right / hidden */
+        public String statusPosition = STATUS_CENTER;
 
         public void clamp() {
             pieRadiusDp = clampInt(pieRadiusDp, RADIUS_MIN, RADIUS_MAX);
@@ -117,6 +179,9 @@ public class PieConfig {
             focusColor = validColor(focusColor, DEFAULT_FOCUS_COLOR);
             borderColor = validColor(borderColor, DEFAULT_BORDER_COLOR);
             textColor = validColor(textColor, DEFAULT_TEXT_COLOR);
+            slotDisplayMode = normalizeDisplayMode(slotDisplayMode);
+            statusPosition = normalizeStatusPosition(statusPosition);
+            showClockArc = !STATUS_HIDDEN.equals(statusPosition);
         }
 
         public JSONObject toJson() {
@@ -129,7 +194,9 @@ public class PieConfig {
                 o.put("focusColor", focusColor);
                 o.put("borderColor", borderColor);
                 o.put("textColor", textColor);
-                o.put("showClockArc", showClockArc);
+                o.put("showClockArc", !STATUS_HIDDEN.equals(statusPosition));
+                o.put("slotDisplayMode", normalizeDisplayMode(slotDisplayMode));
+                o.put("statusPosition", normalizeStatusPosition(statusPosition));
             } catch (JSONException ignored) {
             }
             return o;
@@ -145,6 +212,8 @@ public class PieConfig {
             a.borderColor = def.borderColor;
             a.textColor = def.textColor;
             a.showClockArc = def.showClockArc;
+            a.slotDisplayMode = normalizeDisplayMode(def.slotDisplayMode);
+            a.statusPosition = normalizeStatusPosition(def.statusPosition);
             if (o == null) return a;
             a.pieRadiusDp = clampInt(o.optInt("pieRadiusDp", a.pieRadiusDp), RADIUS_MIN, RADIUS_MAX);
             a.textSizeSp = clampInt(o.optInt("textSizeSp", a.textSizeSp), TEXT_MIN, TEXT_MAX);
@@ -153,7 +222,15 @@ public class PieConfig {
             a.focusColor = validColor(o.optString("focusColor", a.focusColor), DEFAULT_FOCUS_COLOR);
             a.borderColor = validColor(o.optString("borderColor", a.borderColor), DEFAULT_BORDER_COLOR);
             a.textColor = validColor(o.optString("textColor", a.textColor), DEFAULT_TEXT_COLOR);
-            a.showClockArc = o.optBoolean("showClockArc", a.showClockArc);
+            boolean legacyArc = o.optBoolean("showClockArc", a.showClockArc);
+            // v1.0 백업에는 slotDisplayMode / statusPosition 이 없다 → 안전한 기본값 사용
+            a.slotDisplayMode = normalizeDisplayMode(o.optString("slotDisplayMode", a.slotDisplayMode));
+            if (o.has("statusPosition")) {
+                a.statusPosition = normalizeStatusPosition(o.optString("statusPosition", a.statusPosition));
+            } else {
+                a.statusPosition = legacyArc ? STATUS_CENTER : STATUS_HIDDEN;
+            }
+            a.showClockArc = !STATUS_HIDDEN.equals(a.statusPosition);
             return a;
         }
     }
@@ -507,7 +584,7 @@ public class PieConfig {
     }
 
     public static String colorHex(int color) {
-        return String.format(Locale.US, "#%08X", color | 0xFF000000);
+        return String.format(Locale.US, "#%08X", color);
     }
 
     public static String isoNow() {

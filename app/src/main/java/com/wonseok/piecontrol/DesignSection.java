@@ -30,13 +30,25 @@ public class DesignSection {
         void set(PieConfig c, String hex);
     }
 
+    private static final String[] MODE_KEYS = {
+            PieConfig.MODE_ICON_ONLY, PieConfig.MODE_ICON_TEXT, PieConfig.MODE_TEXT_ONLY
+    };
+
+    private static final String[] POS_KEYS = {
+            PieConfig.STATUS_TOP_LEFT, PieConfig.STATUS_TOP_CENTER, PieConfig.STATUS_TOP_RIGHT,
+            PieConfig.STATUS_CENTER, PieConfig.STATUS_HIDDEN,
+            PieConfig.STATUS_BOTTOM_LEFT, PieConfig.STATUS_BOTTOM_CENTER, PieConfig.STATUS_BOTTOM_RIGHT
+    };
+
     private final MainActivity host;
     private final PiePreviewView preview;
-    private final SwitchCompat swLeft, swRight, swBottom, swClock, swVibrate;
+    private final SwitchCompat swLeft, swRight, swBottom, swVibrate;
     private final SeekBar sbThickness, sbLength, sbOffset, sbHint, sbRadius, sbTextSize, sbOpacity, sbDwell, sbVibMs, sbVibAmp;
     private final TextView tvThickness, tvLength, tvOffset, tvHint, tvRadius, tvTextSize, tvOpacity, tvDwell, tvVibMs, tvVibAmp;
     private final View[] colorRows;
     private final String[] colorNames;
+    private final View[] modeChips;
+    private final View[] posChips;
     private boolean updating = false;
     private boolean pendingSave = false;
 
@@ -47,7 +59,6 @@ public class DesignSection {
         swLeft = root.findViewById(R.id.sw_left);
         swRight = root.findViewById(R.id.sw_right);
         swBottom = root.findViewById(R.id.sw_bottom);
-        swClock = root.findViewById(R.id.sw_clock);
         swVibrate = root.findViewById(R.id.sw_vibrate);
 
         sbThickness = root.findViewById(R.id.sb_thickness);
@@ -78,19 +89,49 @@ public class DesignSection {
                 root.findViewById(R.id.color_border),
                 root.findViewById(R.id.color_text)
         };
-        colorNames = new String[]{"강조(포커스) 색", "기본 칸 색", "테두리 선 색", "글자 색"};
+        colorNames = new String[]{"강조(포커스) 색", "기본 칸 색", "테두리 선 색", "글자·아이콘 색"};
+
+        // v1.1.0: 칸 표시 방식 (아이콘만 / 아이콘 + 글자 / 글자만)
+        modeChips = new View[]{
+                root.findViewById(R.id.mode_icon_only),
+                root.findViewById(R.id.mode_icon_text),
+                root.findViewById(R.id.mode_text_only)
+        };
+        for (int i = 0; i < modeChips.length; i++) {
+            final String key = MODE_KEYS[i];
+            if (modeChips[i] == null) continue;
+            modeChips[i].setOnClickListener(v -> {
+                PieConfig cfg = ConfigStore.load(host);
+                cfg.appearance.slotDisplayMode = key;
+                ConfigStore.save(host, cfg);
+                preview.setConfig(cfg);
+                host.onConfigChanged();
+            });
+        }
+
+        // v1.1.0: 시간·배터리 표시 위치 (3×3 격자 + 숨김)
+        int[] posIds = {
+                R.id.pos_top_left, R.id.pos_top_center, R.id.pos_top_right,
+                R.id.pos_center, R.id.pos_hidden,
+                R.id.pos_bottom_left, R.id.pos_bottom_center, R.id.pos_bottom_right
+        };
+        posChips = new View[posIds.length];
+        for (int i = 0; i < posIds.length; i++) {
+            posChips[i] = root.findViewById(posIds[i]);
+            final String key = POS_KEYS[i];
+            if (posChips[i] == null) continue;
+            posChips[i].setOnClickListener(v -> {
+                PieConfig cfg = ConfigStore.load(host);
+                cfg.appearance.statusPosition = key;
+                ConfigStore.save(host, cfg);
+                preview.setConfig(cfg);
+                host.onConfigChanged();
+            });
+        }
 
         swLeft.setOnCheckedChangeListener((b, checked) -> onEdgeToggle(0, checked));
         swRight.setOnCheckedChangeListener((b, checked) -> onEdgeToggle(1, checked));
         swBottom.setOnCheckedChangeListener((b, checked) -> onEdgeToggle(2, checked));
-        swClock.setOnCheckedChangeListener((b, checked) -> {
-            if (updating) return;
-            PieConfig cfg = ConfigStore.load(host);
-            cfg.appearance.showClockArc = checked;
-            ConfigStore.save(host, cfg);
-            preview.setConfig(cfg);
-            host.onConfigChanged();
-        });
         swVibrate.setOnCheckedChangeListener((b, checked) -> {
             if (updating) return;
             PieConfig cfg = ConfigStore.load(host);
@@ -224,6 +265,7 @@ public class DesignSection {
                 PieConfig c = ConfigStore.load(host);
                 set.set(c, PieConfig.colorHex(color));
                 ConfigStore.save(host, c);
+                preview.setConfig(c);
                 host.onConfigChanged();
             });
         };
@@ -237,7 +279,6 @@ public class DesignSection {
         swLeft.setChecked(cfg.left.enabled);
         swRight.setChecked(cfg.right.enabled);
         swBottom.setChecked(cfg.bottom.enabled);
-        swClock.setChecked(cfg.appearance.showClockArc);
         swVibrate.setChecked(cfg.vibrationEnabled);
 
         sbThickness.setProgress(cfg.left.thicknessDp - PieConfig.THICK_MIN);
@@ -252,9 +293,18 @@ public class DesignSection {
         sbVibAmp.setProgress(cfg.vibrationAmplitude - PieConfig.VIBAMP_MIN);
         updating = false;
 
+        String mode = PieConfig.normalizeDisplayMode(cfg.appearance.slotDisplayMode);
+        for (int i = 0; i < modeChips.length; i++) {
+            if (modeChips[i] != null) modeChips[i].setSelected(MODE_KEYS[i].equals(mode));
+        }
+        String pos = PieConfig.normalizeStatusPosition(cfg.appearance.statusPosition);
+        for (int i = 0; i < posChips.length; i++) {
+            if (posChips[i] != null) posChips[i].setSelected(POS_KEYS[i].equals(pos));
+        }
+
         preview.setConfig(cfg);
 
-        String[] helixes = {
+        String[] hexes = {
                 cfg.appearance.focusColor,
                 cfg.appearance.normalColor,
                 cfg.appearance.borderColor,
@@ -265,12 +315,12 @@ public class DesignSection {
             TextView hex = colorRows[i].findViewById(R.id.color_hex);
             int color;
             try {
-                color = Color.parseColor(helixes[i]);
+                color = Color.parseColor(hexes[i]);
             } catch (Exception e) {
                 color = 0xFF3D8BFD;
             }
             dot.setBackground(Ui.circle(color));
-            hex.setText(helixes[i]);
+            hex.setText(PieConfig.colorHex(color));
         }
     }
 }

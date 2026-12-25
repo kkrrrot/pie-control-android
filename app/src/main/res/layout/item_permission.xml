@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="10dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/perm_title"
+            style="@style/RowTitle"
+            android:text="@string/home_perm_overlay_title" />
+
+        <TextView
+            android:id="@+id/perm_desc"
+            style="@style/RowSub"
+            android:layout_marginTop="1dp"
+            android:text="@string/home_perm_overlay_desc" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/perm_status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/bg_chip"
+        android:paddingStart="10dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="4dp"
+        android:text="@string/perm_needed"
+        android:textColor="@color/text_primary"
+        android:textSize="11sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/perm_button"
+        style="@style/SmallButton"
+        android:layout_marginStart="8dp"
+        android:text="@string/perm_open" />
+</LinearLayout>

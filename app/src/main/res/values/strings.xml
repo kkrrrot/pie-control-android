@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">파이 컨트롤</string>
+    <string name="app_tagline">광고 없음 · 파이 컨트롤 리뉴얼</string>
+
+    <string name="tab_home">홈</string>
+    <string name="tab_pie">파이 메뉴</string>
+    <string name="tab_design">디자인</string>
+    <string name="tab_kakao">카카오·백업</string>
+
+    <!-- 서비스/접근성 설명 -->
+    <string name="accessibility_service_label">파이 컨트롤 내비게이션·검색</string>
+    <string name="accessibility_service_description">파이 메뉴의 뒤로·홈·최근 앱·알림창·빠른 설정·스크린샷 같은 시스템 동작과, 사용자가 직접 누른 카카오톡 방 바로가기의 검색을 대신 수행합니다. 이 서비스는 사용자가 파이 메뉴를 누를 때만 동작하며, 화면 내용을 저장하거나 백그라운드에서 읽지 않습니다.</string>
+    <string name="notification_listener_label">파이 컨트롤 카카오톡 방 기록</string>
+
+    <!-- 홈 탭 -->
+    <string name="home_service_title">파이 컨트롤 서비스</string>
+    <string name="home_service_sub">켜 두면 엣지에서 안쪽으로 밀어 파이 메뉴를 열 수 있어요.</string>
+    <string name="home_service_off">꺼짐</string>
+    <string name="home_permission_title">권한 상태</string>
+    <string name="home_permission_sub">기능마다 필요한 권한이 달라요. 허용이 필요한 항목만 누르면 해당 설정 화면으로 바로 이동해요.</string>
+    <string name="home_perm_overlay_title">화면 위에 표시</string>
+    <string name="home_perm_overlay_desc">엣지 손잡이와 파이 메뉴를 다른 앱 위에 그려요. (필수)</string>
+    <string name="home_perm_accessibility_title">접근성 서비스</string>
+    <string name="home_perm_accessibility_desc">뒤로·홈·최근 앱·알림창·스크린샷 / 카카오톡 방 자동 검색</string>
+    <string name="home_perm_listener_title">알림 접근</string>
+    <string name="home_perm_listener_desc">카카오톡 알림에서 최근 채팅방 이름과 바로가기를 기억해요.</string>
+    <string name="home_perm_writesettings_title">시스템 설정 변경</string>
+    <string name="home_perm_writesettings_desc">자동 회전 켜기·끄기, 화면 밝기 조절</string>
+    <string name="home_perm_dnd_title">방해 금지 접근</string>
+    <string name="home_perm_dnd_desc">무음 모드 전환과 방해 금지 켜기·끄기</string>
+    <string name="home_perm_notifications_title">알림 표시</string>
+    <string name="home_perm_notifications_desc">파이 컨트롤이 실행 중임을 알리는 상태 알림을 보여요.</string>
+    <string name="perm_granted">허용됨</string>
+    <string name="perm_needed">필요</string>
+    <string name="perm_open">설정</string>
+    <string name="perm_allow">허용</string>
+    <string name="home_guide_title">사용 방법</string>
+    <string name="home_guide_body">• 화면 왼쪽·오른쪽·아래쪽 엣지의 손잡이를 누른 채 안쪽으로 밀면 파이 메뉴가 열려요.\n• 손가락을 움직여 원하는 칸을 가리키고 손을 떼면 탭 동작이 실행돼요.\n• 한 칸에 오래 머물면 롱프레스 동작이 실행돼요.\n• 중앙 홈 영역으로 되돌아가거나 파이 바깥으로 벗어난 뒤 손을 떼면 취소돼요.\n• 파이 메뉴·디자인·카카오톡·백업은 위 탭에서 설정할 수 있어요.</string>
+
+    <!-- 파이 메뉴 탭 -->
+    <string name="pie_preview_title">미리보기</string>
+    <string name="pie_preview_sub">현재 설정이 실제로 열릴 때와 비슷하게 보여요. (왼쪽 엣지 기준)</string>
+    <string name="pie_ring_title">편집할 단계</string>
+    <string name="pie_ring_1">1단 · 안쪽</string>
+    <string name="pie_ring_2">2단 · 중간</string>
+    <string name="pie_ring_3">3단 · 바깥</string>
+    <string name="pie_ring_enabled">이 단계 사용</string>
+    <string name="pie_slot_count">칸 수</string>
+    <string name="pie_slots_title">동작 배치</string>
+    <string name="pie_slots_sub">왼쪽 칸을 누르면 탭(손을 뗄 때) 동작, 오른쪽 칸을 누르면 롱프레스(오래 머물 때) 동작을 바꿔요.</string>
+    <string name="pie_slots_disabled">이 단계가 꺼져 있어요. 위의 ‘이 단계 사용’을 켜면 파이 메뉴에 표시돼요.</string>
+
+    <!-- 디자인 탭 -->
+    <string name="design_trigger_title">엣지 트리거</string>
+    <string name="design_trigger_sub">파이 메뉴를 여는 손잡이 위치와 크기를 정해요.</string>
+    <string name="design_edge_left">왼쪽 엣지</string>
+    <string name="design_edge_right">오른쪽 엣지</string>
+    <string name="design_edge_bottom">아래쪽 엣지</string>
+    <string name="design_thickness">엣지 두께</string>
+    <string name="design_length">엣지 길이</string>
+    <string name="design_offset">중앙 기준 위치</string>
+    <string name="design_hint_opacity">손잡이 투명도</string>
+    <string name="design_shape_title">파이 모양</string>
+    <string name="design_radius">파이 반지름</string>
+    <string name="design_textsize">글자 크기</string>
+    <string name="design_opacity">전체 불투명도</string>
+    <string name="design_dwell">롱프레스 유지 시간</string>
+    <string name="design_clock_arc">중앙 시계·배터리 표시</string>
+    <string name="design_vibrate">진동 피드백</string>
+    <string name="design_vibms">진동 길이</string>
+    <string name="design_vibamp">진동 세기</string>
+    <string name="design_color_title">색상</string>
+    <string name="design_color_focus">강조(포커스)</string>
+    <string name="design_color_normal">기본 칸</string>
+    <string name="design_color_border">테두리 선</string>
+    <string name="design_color_text">글자</string>
+    <string name="design_color_change">변경</string>
+
+    <!-- 카카오 & 백업 탭 -->
+    <string name="kakao_mode_title">카카오톡 바로가기 방식</string>
+    <string name="kakao_mode_sub">파이 메뉴의 ‘카카오톡 방’ 칸을 눌렀을 때 어떻게 열지 정해요.</string>
+    <string name="kakao_mode_auto">알림 기록 우선 (실패하면 자동 검색)</string>
+    <string name="kakao_mode_notify">알림 기록만 사용</string>
+    <string name="kakao_mode_access">접근성 자동 검색만 사용</string>
+    <string name="kakao_mode_desc">• 알림 기록: 카카오톡 알림이 오면 그 방의 ‘열기’ 정보를 기억해 두었다가 바로 열어요. (알림 접근 권한 필요)\n• 접근성 자동 검색: 카카오톡을 열고 저장해 둔 방 이름을 검색창에 입력한 뒤 첫 결과를 눌러요. 최대 5초 동안만 동작해요. (접근성 서비스 필요)\n• 접근성 자동 검색은 사용자가 직접 카카오톡 방 칸을 눌렀을 때만 실행돼요.</string>
+    <string name="kakao_rooms_title">최근 카카오톡 방</string>
+    <string name="kakao_rooms_sub">카카오톡 알림을 받으면 방 이름이 여기에 자동으로 쌓여요. 이름만 저장하고 메시지 내용은 저장하지 않아요.</string>
+    <string name="kakao_rooms_refresh">새로고침</string>
+    <string name="kakao_rooms_empty">아직 기록된 카카오톡 방이 없어요. 알림 접근 권한을 허용하고 카카오톡 알림을 한 번 받아 보세요.</string>
+    <string name="kakao_room_open">열기</string>
+    <string name="kakao_room_assign">슬롯에 넣기</string>
+    <string name="kakao_url_title">오픈채팅·채널 링크</string>
+    <string name="kakao_url_sub">open.kakao.com / pf.kakao.com / kakaoopen:// 링크를 파이 칸에 넣을 수 있어요.</string>
+    <string name="kakao_url_hint">https://open.kakao.com/o/… 또는 pf.kakao.com/…</string>
+    <string name="kakao_url_name_hint">표시 이름 (예: 동호회 오픈채팅)</string>
+    <string name="kakao_url_test">테스트</string>
+    <string name="kakao_url_assign">슬롯에 넣기</string>
+    <string name="backup_title">백업 &amp; 복원</string>
+    <string name="backup_sub">모든 설정(슬롯·트리거·디자인·카카오톡 방 목록)을 JSON 파일로 저장했다가 기기를 바꿨을 때 그대로 불러올 수 있어요. 안드로이드 파일 선택 창을 사용하므로 저장소 권한이 필요 없어요.</string>
+    <string name="backup_export">JSON 파일로 저장</string>
+    <string name="backup_import">파일에서 불러오기</string>
+    <string name="backup_copy">JSON 복사</string>
+    <string name="backup_paste">JSON 붙여넣기</string>
+    <string name="backup_reset">기본값으로 초기화</string>
+    <string name="backup_idle">아직 백업하거나 복원한 기록이 없어요.</string>
+
+    <!-- 다이얼로그 공통 -->
+    <string name="dialog_ok">확인</string>
+    <string name="dialog_cancel">취소</string>
+    <string name="dialog_apply">적용</string>
+    <string name="dialog_import">불러오기</string>
+</resources>

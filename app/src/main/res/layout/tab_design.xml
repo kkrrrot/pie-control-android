@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingTop="6dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="28dp">
+
+    <!-- 엣지 트리거 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_card"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <TextView
+            style="@style/CardTitle"
+            android:text="@string/design_trigger_title" />
+
+        <TextView
+            style="@style/CardHint"
+            android:layout_marginTop="2dp"
+            android:text="@string/design_trigger_sub" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/SeekLabel"
+                android:text="@string/design_edge_left" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/sw_left"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/SeekLabel"
+                android:text="@string/design_edge_right" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/sw_right"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/SeekLabel"
+                android:text="@string/design_edge_bottom" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/sw_bottom"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/SeekLabel"
+                android:text="@string/design_thickness" />
+
+            <TextView
+                android:id="@+id/tv_thickness"
+                style="@style/SeekValue"
+                android:text="18dp" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/sb_thickness"
+            style="@style/SeekBarStyle" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/SeekLabel"
+                android:text="@string/design_length" />
+
+            <TextView
+                android:id="@+id/tv_length"
+                style="@style/SeekValue"
+                android:text="220dp" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/sb_length"
+            style="@style/SeekBarStyle" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/SeekLabel"
+                android:text="@string/design_offset" />
+
+            <TextView
+                android:id="@+id/tv_offset"
+                style="@style/SeekValue"
+                android:text="0dp" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/sb_offset"
+            style="@style/SeekBarStyle" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/SeekLabel"
+                android:text="@string/design_hint_opacity" />
+
+            <TextView
+                android:id="@+id/tv_hint"
+                style="@style/SeekValue"
+                android:text="30%" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/sb_hint"
+            style="@style/SeekBarStyle" />
+    </LinearLayout>
+
+    <!-- 파이 모양 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/bg_card"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <TextView
+            style="@style/CardTitle"
+            android:text="@string/design_shape_title" />
+
+        <com.wonseok.piecontrol.PiePreviewView
+            android:id="@+id/design_preview"
+            android:layout_width="match_parent"
+            android:layout_height="220dp"
+            android:layout_marginTop="8dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/SeekLabel"
+                android:text="@string/design_radius" />
+
+            <TextView
+                android:id="@+id/tv_radius"
+                style="@style/SeekValue"
+                android:text="200dp" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/sb_radius"
+            style="@style/SeekBarStyle" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/SeekLabel"
+                android:text="@string/design_textsize" />
+
+            <TextView
+                android:id="@+id/tv_textsize"
+                style="@style/SeekValue"
+                android:text="11sp" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/sb_textsize"
+            style="@style/SeekBarStyle" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/SeekLabel"
+                android:text="@string/design_opacity" />
+
+            <TextView
+                android:id="@+id/tv_opacity"
+                style="@style/SeekValue"
+                android:text="92%" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/sb_opacity"
+            style="@style/SeekBarStyle" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/SeekLabel"
+                android:text="@string/design_dwell" />
+
+            <TextView
+                android:id="@+id/tv_dwell"
+                style="@style/SeekValue"
+                android:text="650ms" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/sb_dwell"
+            style="@style/SeekBarStyle" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/SeekLabel"
+                android:text="@string/design_clock_arc" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/sw_clock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/SeekLabel"
+                android:text="@string/design_vibrate" />
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/sw_vibrate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/SeekLabel"
+                android:text="@string/design_vibms" />
+
+            <TextView
+                android:id="@+id/tv_vibms"
+                style="@style/SeekValue"
+                android:text="25ms" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/sb_vibms"
+            style="@style/SeekBarStyle" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/SeekLabel"
+                android:text="@string/design_vibamp" />
+
+            <TextView
+                android:id="@+id/tv_vibamp"
+                style="@style/SeekValue"
+                android:text="110" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/sb_vibamp"
+            style="@style/SeekBarStyle" />
+    </LinearLayout>
+
+    <!-- 색상 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/bg_card"
+        android:orientation="vertical"
+        android:padding="18dp">
+
+        <TextView
+            style="@style/CardTitle"
+            android:text="@string/design_color_title" />
+
+        <include
+            android:id="@+id/color_focus"
+            layout="@layout/item_color" />
+
+        <include
+            android:id="@+id/color_normal"
+            layout="@layout/item_color" />
+
+        <include
+            android:id="@+id/color_border"
+            layout="@layout/item_color" />
+
+        <include
+            android:id="@+id/color_text"
+            layout="@layout/item_color" />
+    </LinearLayout>
+
+</LinearLayout>
